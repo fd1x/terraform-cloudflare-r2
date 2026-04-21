@@ -6,7 +6,8 @@ Terraform module for Cloudflare R2 bucket with optional custom domain and index 
 
 ```hcl
 module "r2" {
-  source = "github.com/gridwatch/terraform-cloudflare-r2"
+  source  = "app.terraform.io/gridwatch/r2/cloudflare"
+  version = "1.0.0"
 
   account_id  = var.cloudflare_account_id
   bucket_name = "my-bucket"

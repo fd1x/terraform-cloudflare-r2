@@ -1,11 +1,11 @@
-# see https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/r2_bucket
+# see https://registry.terraform.io/providers/cloudflare/cloudflare/5.18.0/docs/resources/r2_bucket
 resource "cloudflare_r2_bucket" "main" {
   account_id = var.account_id
   location   = var.location
   name       = var.bucket_name
 }
 
-# see https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/r2_custom_domain
+# see https://registry.terraform.io/providers/cloudflare/cloudflare/5.18.0/docs/resources/r2_custom_domain
 resource "cloudflare_r2_custom_domain" "main" {
   count = var.custom_domain != null ? 1 : 0
 
@@ -17,7 +17,7 @@ resource "cloudflare_r2_custom_domain" "main" {
 }
 
 # Rewrite bare "/" to "/index.html" so the bucket serves a default page.
-# see https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/ruleset
+# see https://registry.terraform.io/providers/cloudflare/cloudflare/5.18.0/docs/resources/ruleset
 resource "cloudflare_ruleset" "index_rewrite" {
   count = var.custom_domain != null ? 1 : 0
 

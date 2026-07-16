@@ -23,7 +23,7 @@ module "r2" {
 ### Inputs
 
 | Name | Description | Type | Required |
-| ---- | ----------- | ---- | :------: |
+|------|-------------|------|:--------:|
 | account_id | Cloudflare account ID | `string` | yes |
 | bucket_name | Name of the R2 bucket | `string` | yes |
 | custom_domain | Custom domain to attach to the bucket. Enables the custom domain and index rewrite ruleset when set. | `string` | no |
@@ -33,7 +33,7 @@ module "r2" {
 ### Outputs
 
 | Name | Description |
-| ---- | ----------- |
+|------|-------------|
 | bucket_name | Name of the R2 bucket |
 | custom_domain | Custom domain attached to the bucket (null if not configured) |
 <!-- END_TF_DOCS -->

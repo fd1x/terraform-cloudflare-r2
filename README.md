@@ -2,6 +2,20 @@
 
 Terraform module for Cloudflare R2 bucket with optional custom domain and index rewrite ruleset.
 
+## Overview
+
+```mermaid
+graph LR
+    A["Module inputs"]:::src --> B["terraform-<br/>cloudflare-r2"]:::ws
+    B --> C["R2 bucket"]:::res
+    B --> D["Custom domain"]:::res
+    B --> E["Ruleset"]:::res
+
+    classDef src fill:#1E3050,stroke:#8A9BB4,stroke-width:1px,color:#E8EEF7
+    classDef ws fill:#1D6EF5,stroke:#7BA9FF,stroke-width:1px,color:#E8EEF7
+    classDef res fill:#0F1A2E,stroke:#1F3352,stroke-width:1px,color:#C5D1E2
+```
+
 ## Usage
 
 ```hcl

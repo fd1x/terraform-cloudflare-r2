@@ -42,6 +42,7 @@ module "r2" {
 | bucket_name | Name of the R2 bucket | `string` | yes |
 | custom_domain | Custom domain to attach to the bucket. Enables the custom domain and index rewrite ruleset when set. | `string` | no |
 | location | R2 bucket location hint | `string` | no |
+| min_tls | Minimum TLS version the custom domain accepts. Cloudflare defaults an R2 custom domain to 1.0. | `string` | no |
 | zone_id | Cloudflare zone ID for the custom domain. Required when custom_domain is set. | `string` | no |
 
 ### Outputs

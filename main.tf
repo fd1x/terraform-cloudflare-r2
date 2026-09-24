@@ -13,6 +13,7 @@ resource "cloudflare_r2_custom_domain" "main" {
   bucket_name = cloudflare_r2_bucket.main.name
   domain      = var.custom_domain
   enabled     = true
+  min_tls     = var.min_tls
   zone_id     = var.zone_id
 }
 

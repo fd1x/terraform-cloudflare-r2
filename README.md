@@ -40,8 +40,8 @@
 
 ```hcl
 module "r2" {
-  source  = "app.terraform.io/fd1x/r2/cloudflare"
-  version = "1.1.0"
+  source  = "fd1x/r2/cloudflare"
+  version = "2.0.0"
 
   account_id  = var.cloudflare_account_id
   bucket_name = "my-bucket"
@@ -53,6 +53,8 @@ module "r2" {
   zone_id       = var.cloudflare_zone_id
 }
 ```
+
+A runnable configuration is in [`examples/basic`](examples/basic).
 
 <!-- BEGIN_TF_DOCS -->
 ### Inputs

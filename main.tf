@@ -17,10 +17,11 @@ resource "cloudflare_r2_custom_domain" "main" {
   zone_id     = var.zone_id
 }
 
-# Rewrite bare "/" to "/index.html" so the bucket serves a default page.
+# Rewrite bare "/" to "/index.html" so the bucket serves a default page. This is the
+# zone's entry point ruleset for the phase, of which a zone has one: see the README.
 # see https://registry.terraform.io/providers/cloudflare/cloudflare/5.28.1/docs/resources/ruleset
 resource "cloudflare_ruleset" "index_rewrite" {
-  count = var.custom_domain != null ? 1 : 0
+  count = var.custom_domain != null && var.index_rewrite ? 1 : 0
 
   kind    = "zone"
   name    = "R2 index rewrite (${var.bucket_name})"

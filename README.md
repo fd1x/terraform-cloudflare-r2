@@ -13,6 +13,7 @@
     - [Inputs](#inputs)
     - [Outputs](#outputs)
   - [Notes](#notes)
+    - [Index rewrite](#index-rewrite)
     - [Overview](#overview)
   - [Author Information](#author-information)
   - [License](#license)
@@ -46,8 +47,9 @@ module "r2" {
   bucket_name = "my-bucket"
   location    = "ENAM"
 
-  # Optional: attach a custom domain with automatic index rewrite
+  # Optional: attach a custom domain, and serve index.html at its root
   custom_domain = "edge.example.com"
+  index_rewrite = true
   zone_id       = var.cloudflare_zone_id
 }
 ```
@@ -56,10 +58,11 @@ module "r2" {
 ### Inputs
 
 | Name | Description | Type | Required |
-|------|-------------|------|:--------:|
+| ---- | ----------- | ---- | :------: |
 | account_id | Cloudflare account ID | `string` | yes |
 | bucket_name | Name of the R2 bucket | `string` | yes |
-| custom_domain | Custom domain to attach to the bucket. Enables the custom domain and index rewrite ruleset when set. | `string` | no |
+| custom_domain | Custom domain to attach to the bucket. Requires zone_id. | `string` | no |
+| index_rewrite | Rewrite `/` on custom_domain to `/index.html`. Creates the zone's http_request_transform entry point ruleset, so leave it off when the zone has Transform Rules or another bucket rewrites there. | `bool` | no |
 | location | R2 bucket location hint | `string` | no |
 | min_tls | Minimum TLS version the custom domain accepts. Cloudflare defaults an R2 custom domain to 1.0. | `string` | no |
 | zone_id | Cloudflare zone ID for the custom domain. Required when custom_domain is set. | `string` | no |
@@ -67,12 +70,23 @@ module "r2" {
 ### Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | bucket_name | Name of the R2 bucket |
 | custom_domain | Custom domain attached to the bucket (null if not configured) |
 <!-- END_TF_DOCS -->
 
 ## Notes
+
+### Index rewrite
+
+`index_rewrite = true` rewrites a request for `/` on `custom_domain` to `/index.html`, so the bucket serves a default page. It is off by default because of how Cloudflare stores the rule.
+
+The rule lives in a zone ruleset for the `http_request_transform` phase, and a zone has exactly one such ruleset: the one that holds its URL rewrite Transform Rules. The module creates that ruleset and owns all of it, so turning the option on fails, or replaces rules, when:
+
+- the zone already has Transform Rules, created in the dashboard or by other Terraform, or
+- a second bucket in the same zone also sets `index_rewrite = true`.
+
+In those cases leave `index_rewrite` off and add the rule to the ruleset that already exists, with the expression `(http.host eq "edge.example.com" and http.request.uri.path eq "/")` and a static rewrite of the path to `/index.html`.
 
 ### Overview
 
@@ -81,7 +95,7 @@ graph LR
     A["Module inputs"]:::src --> B["terraform-<br/>cloudflare-r2"]:::ws
     B --> C["R2 bucket"]:::res
     B --> D["Custom domain"]:::res
-    B --> E["Ruleset"]:::res
+    B --> E["Index rewrite<br/>ruleset (opt-in)"]:::res
 
     classDef src fill:#1E3050,stroke:#8A9BB4,stroke-width:1px,color:#E8EEF7
     classDef ws fill:#1D6EF5,stroke:#7BA9FF,stroke-width:1px,color:#E8EEF7

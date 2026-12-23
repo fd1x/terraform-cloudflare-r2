@@ -10,8 +10,19 @@ variable "bucket_name" {
 
 variable "custom_domain" {
   default     = null
-  description = "Custom domain to attach to the bucket. Enables the custom domain and index rewrite ruleset when set."
+  description = "Custom domain to attach to the bucket. Requires zone_id."
   type        = string
+}
+
+variable "index_rewrite" {
+  default     = false
+  description = "Rewrite `/` on custom_domain to `/index.html`. Creates the zone's http_request_transform entry point ruleset, so leave it off when the zone has Transform Rules or another bucket rewrites there."
+  type        = bool
+
+  validation {
+    condition     = !var.index_rewrite || var.custom_domain != null
+    error_message = "index_rewrite requires custom_domain."
+  }
 }
 
 variable "location" {

@@ -60,7 +60,7 @@ A runnable configuration is in [`examples/basic`](examples/basic).
 ### Inputs
 
 | Name | Description | Type | Required |
-| ---- | ----------- | ---- | :------: |
+|------|-------------|------|:--------:|
 | account_id | Cloudflare account ID | `string` | yes |
 | bucket_name | Name of the R2 bucket | `string` | yes |
 | custom_domain | Custom domain to attach to the bucket. Requires zone_id. | `string` | no |
@@ -72,7 +72,7 @@ A runnable configuration is in [`examples/basic`](examples/basic).
 ### Outputs
 
 | Name | Description |
-| ---- | ----------- |
+|------|-------------|
 | bucket_name | Name of the R2 bucket |
 | custom_domain | Custom domain attached to the bucket (null if not configured) |
 <!-- END_TF_DOCS -->

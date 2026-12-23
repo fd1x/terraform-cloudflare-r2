@@ -46,4 +46,9 @@ variable "zone_id" {
   default     = null
   description = "Cloudflare zone ID for the custom domain. Required when custom_domain is set."
   type        = string
+
+  validation {
+    condition     = var.custom_domain == null || try(length(var.zone_id) > 0, false)
+    error_message = "zone_id is required when custom_domain is set."
+  }
 }

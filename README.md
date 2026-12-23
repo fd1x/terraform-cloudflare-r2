@@ -14,6 +14,7 @@
     - [Outputs](#outputs)
   - [Notes](#notes)
     - [Index rewrite](#index-rewrite)
+    - [Upgrading from 1.x](#upgrading-from-1x)
     - [Overview](#overview)
   - [Author Information](#author-information)
   - [License](#license)
@@ -64,7 +65,7 @@ A runnable configuration is in [`examples/basic`](examples/basic).
 | account_id | Cloudflare account ID | `string` | yes |
 | bucket_name | Name of the R2 bucket | `string` | yes |
 | custom_domain | Custom domain to attach to the bucket. Requires zone_id. | `string` | no |
-| index_rewrite | Rewrite `/` on custom_domain to `/index.html`. Creates the zone's http_request_transform entry point ruleset, so leave it off when the zone has Transform Rules or another bucket rewrites there. | `bool` | no |
+| index_rewrite | Rewrite `/` on custom_domain to `/index.html`. Creates and owns the zone's http_request_transform entry point ruleset, so leave it off when the zone has URL rewrite rules or another bucket rewrites there. | `bool` | no |
 | location | R2 bucket location hint | `string` | no |
 | min_tls | Minimum TLS version the custom domain accepts. Cloudflare defaults an R2 custom domain to 1.0. | `string` | no |
 | zone_id | Cloudflare zone ID for the custom domain. Required when custom_domain is set. | `string` | no |
@@ -83,12 +84,16 @@ A runnable configuration is in [`examples/basic`](examples/basic).
 
 `index_rewrite = true` rewrites a request for `/` on `custom_domain` to `/index.html`, so the bucket serves a default page. It is off by default because of how Cloudflare stores the rule.
 
-The rule lives in a zone ruleset for the `http_request_transform` phase, and a zone has exactly one such ruleset: the one that holds its URL rewrite Transform Rules. The module creates that ruleset and owns all of it, so turning the option on fails, or replaces rules, when:
+The rule lives in the zone's entry point ruleset for the `http_request_transform` phase, which holds its URL rewrite rules; a zone has exactly one. Header-modification rules and Managed Transforms live in other phases and do not conflict. With the option on, the module creates that ruleset and owns all of it:
 
-- the zone already has Transform Rules, created in the dashboard or by other Terraform, or
-- a second bucket in the same zone also sets `index_rewrite = true`.
+- **Creating it fails** if the zone's entry point already exists, even with no rules left in it, for example from a URL rewrite rule made in the dashboard or by other Terraform, or because a second bucket in the same zone also sets `index_rewrite = true`.
+- **Once the module owns it,** URL rewrite rules added to the zone elsewhere are removed on the next apply, and turning the option off or destroying the module deletes them with the ruleset.
 
 In those cases leave `index_rewrite` off and add the rule to the ruleset that already exists, with the expression `(http.host eq "edge.example.com" and http.request.uri.path eq "/")` and a static rewrite of the path to `/index.html`.
+
+### Upgrading from 1.x
+
+Version 1.x created the rewrite for every `custom_domain`. To keep it, set `index_rewrite = true` when upgrading; leaving it off makes the next apply destroy the zone's `http_request_transform` ruleset, with every rule in it.
 
 ### Overview
 

@@ -16,7 +16,8 @@ variable "custom_domain" {
 
 variable "index_rewrite" {
   default     = false
-  description = "Rewrite `/` on custom_domain to `/index.html`. Creates the zone's http_request_transform entry point ruleset, so leave it off when the zone has Transform Rules or another bucket rewrites there."
+  description = "Rewrite `/` on custom_domain to `/index.html`. Creates and owns the zone's http_request_transform entry point ruleset, so leave it off when the zone has URL rewrite rules or another bucket rewrites there."
+  nullable    = false
   type        = bool
 
   validation {

@@ -8,20 +8,3 @@ includes:
   terraform-module:
     taskfile: ../tooling/taskfiles/profiles/terraform-module.yml
     flatten: true
-    # This repo's own lint adds Vale to the shared one.
-    excludes: [lint]
-  prose:
-    taskfile: ../tooling/taskfiles/prose.yml
-    flatten: true
-
-tasks:
-  lint:
-    desc: 'Run all linters'
-    dir: '{{.ROOT_DIR}}'
-    cmds:
-      - task: lint-tflint
-      - task: lint-see-links
-      - task: lint-markdown
-      - task: lint-yaml
-      - task: lint-shell
-      - task: lint-prose
